@@ -1,0 +1,37 @@
+name: Bug report
+description: Something is broken or behaves differently than expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What happened, what you expected, and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we know it is fixed. One checkbox per testable outcome.
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: The matching priority label is added at triage, because forms cannot set it.
+      options:
+        - urgent
+        - high
+        - medium
+        - low
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related issues in other repos
+      description: Link as `org/repo#N` or a full URL. Leave empty if none.
