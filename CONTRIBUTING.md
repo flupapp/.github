@@ -24,7 +24,7 @@ Issue forms add the type label. Triage adds the priority label, since forms cann
 
 - File the issue in the repo that owns the work. For example, a new shared UI element goes in the shared component library repo.
 - Add `consumer: <repo>` to that issue and `cross-repo`.
-- Link the consuming issue with GitHub issue dependencies ("blocked by"), or reference it as `org/repo#N`.
+- Use GitHub issue dependencies ("blocked by") only when the consuming issue cannot be completed without the other issue. Otherwise just reference it as `org/repo#N`.
 - Merge and release the provider first, then update the consumer.
 - Public repositories must not reference private repository details. Use generic wording such as "the shared component library".
 
