@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  org-config-ci:
+    name: org-config-ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate community-health files
+        shell: python3 {0}
+        run: |
+          import pathlib, re, sys, yaml
+
+          errors = []
+
+
+          class UniqueKeyLoader(yaml.SafeLoader):
+              def construct_mapping(self, node, deep=False):
+                  keys = [self.construct_object(key, deep=deep) for key, _ in node.value]
+                  for key in {k for k in keys if keys.count(k) > 1}:
+                      raise yaml.constructor.ConstructorError(None, None, f"duplicate key {key!r}", node.start_mark)
+                  return super().construct_mapping(node, deep)
+
+
+          def load(path):
+              try:
+                  data = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
+              except (OSError, yaml.YAMLError) as exc:
+                  errors.append(f"{path}: {exc}")
+                  return None
+              if not isinstance(data, dict):
+                  errors.append(f"{path}: top level must be a mapping")
+                  return None
+              return data
+
+
+          contributing = pathlib.Path("CONTRIBUTING.md").read_text(encoding="utf-8")
+          priorities = re.findall(r"`priority: (\w+)`", contributing)
+          type_line = re.search(r"^- Type: (.+)$", contributing, re.M)
+          types = set(re.findall(r"`([^`]+)`", type_line[1])) if type_line else set()
+          if not priorities or not types:
+              errors.append("CONTRIBUTING.md: priority or type labels not found")
+
+          template_dir = pathlib.Path(".github/ISSUE_TEMPLATE")
+          forms = sorted(p for p in template_dir.glob("*.y*ml") if p.stem != "config")
+          if not forms:
+              errors.append(f"{template_dir}: no issue forms")
+
+          names = []
+          for path in forms:
+              form = load(path)
+              if form is None:
+                  continue
+              for key in ("name", "description"):
+                  if not isinstance(form.get(key), str) or not form[key].strip():
+                      errors.append(f"{path}: missing {key}")
+              names.append(form.get("name"))
+              for label in form.get("labels") or []:
+                  if label not in types:
+                      errors.append(f"{path}: label {label!r} is not a type label in CONTRIBUTING.md")
+              body = form.get("body")
+              if not isinstance(body, list) or not body or not all(isinstance(f, dict) for f in body):
+                  errors.append(f"{path}: body must be a non-empty list of fields")
+                  continue
+              ids = []
+              for index, field in enumerate(body):
+                  where = f"{path}: body[{index}]"
+                  kind = field.get("type")
+                  attributes = field.get("attributes") or {}
+                  if kind not in ("markdown", "textarea", "input", "dropdown", "checkboxes", "upload"):
+                      errors.append(f"{where}: unknown type {kind!r}")
+                      continue
+                  required = "value" if kind == "markdown" else "label"
+                  if not attributes.get(required):
+                      errors.append(f"{where}: missing attributes.{required}")
+                  if kind in ("dropdown", "checkboxes") and not attributes.get("options"):
+                      errors.append(f"{where}: missing attributes.options")
+                  if "id" in field:
+                      if not re.fullmatch(r"[A-Za-z0-9_-]+", str(field["id"])):
+                          errors.append(f"{where}: invalid id {field['id']!r}")
+                      ids.append(field["id"])
+                  if field.get("id") == "priority" and attributes.get("options") != priorities:
+                      errors.append(f"{where}: priority options must be {priorities}")
+              if len(ids) != len(set(ids)):
+                  errors.append(f"{path}: duplicate field ids")
+          if len(names) != len(set(names)):
+              errors.append(f"{template_dir}: duplicate form names")
+
+          config_path = template_dir / "config.yml"
+          config = load(config_path)
+          if config is not None:
+              if not isinstance(config.get("blank_issues_enabled"), bool):
+                  errors.append(f"{config_path}: blank_issues_enabled must be a boolean")
+              for link in config.get("contact_links") or []:
+                  if not all(link.get(key) for key in ("name", "url", "about")):
+                      errors.append(f"{config_path}: contact link needs name, url and about")
+
+          pr_path = pathlib.Path(".github/pull_request_template.md")
+          pr = pr_path.read_text(encoding="utf-8") if pr_path.is_file() else ""
+          for marker in ("Closes #", "## What", "## Why", "## How verified"):
+              if not re.search(rf"^{re.escape(marker)}\s*$", pr, re.M):
+                  errors.append(f"{pr_path}: missing {marker!r} line")
+
+          for error in errors:
+              print(f"::error::{error}")
+          print(f"{len(forms)} issue forms checked, {len(errors)} errors")
+          sys.exit(bool(errors))
+      - name: Lint workflows
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="actionlint_${VERSION}_linux_amd64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/${archive}"
+          echo "${SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" -color
