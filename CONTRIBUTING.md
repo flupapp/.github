@@ -11,11 +11,13 @@ Applies to all repositories in the `flupapp` organization.
 5. **Pass checks**, then mark ready for review.
 6. **Squash merge.** The squash subject is a Conventional Commit.
 
+Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and no approval. Never open feature PRs directly to `main`.
+
 ## Labels
 
 - Priority: exactly one of `priority: urgent`, `priority: high`, `priority: medium`, `priority: low` per issue.
 - Type: `bug`, `enhancement`, `documentation`, `chore`, `ci`, `security`, `accessibility`.
-- Status: `status: on hold`, `status: blocked`.
+- Status: `status: in progress`, `status: on hold`, `status: blocked`.
 - Cross-repo: `cross-repo`, plus `consumer: <repo>` on the issue in the repo that owns the work.
 
 Issue forms add the type label. Triage adds the priority label, since forms cannot set it.
@@ -37,5 +39,5 @@ Use stacks only for dependent changes within one repository. Do not stack across
 - Commands: `gh stack init <branch>`, `gh stack add <branch>`, `gh stack submit`, `gh stack view`, `gh stack sync`, `gh stack rebase`.
 - One layer per concern. A layer may depend on the same or a lower layer, for example schema/types, then API, then UI.
 - Merge bottom-up. Remaining layers are rebased and retargeted automatically.
-- Keep stacks shallow. Independent changes target `main` separately.
+- Keep stacks shallow. Independent changes target `dev` separately.
 - Reference: https://docs.github.com/en/pull-requests/get-started/about-stacked-prs
