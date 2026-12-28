@@ -11,7 +11,7 @@ Applies to all repositories in the `flupapp` organization.
 5. **Pass checks**, then mark ready for review.
 6. **Squash merge.** The squash subject is a Conventional Commit.
 
-Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and no approval. Never open feature PRs directly to `main`.
+Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and one approval, except PRs merged by Niller2005. A new push dismisses earlier approvals. Agents must not use that exemption unless the user asks for it. Never open feature PRs directly to `main`.
 
 ## Labels
 
