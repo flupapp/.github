@@ -13,14 +13,51 @@ Applies to all repositories in the `flupapp` organization.
 
 Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and one approval, except PRs merged by Niller2005. A new push dismisses earlier approvals. Agents must not use that exemption unless the user asks for it. Never open feature PRs directly to `main`.
 
+`dev` requires a PR but no approval. Agents must not use any ruleset bypass unless the user asks for it.
+
 ## Labels
 
 - Priority: exactly one of `priority: urgent`, `priority: high`, `priority: medium`, `priority: low` per issue.
 - Type: `bug`, `enhancement`, `documentation`, `chore`, `ci`, `security`, `accessibility`.
-- Status: `status: in progress`, `status: on hold`, `status: blocked`.
+- Status labels: `status: in progress`, `status: on hold`, `status: blocked`. They are used alongside the native [issue status](#issue-status).
+- When work on an issue starts, set its native status to `In progress` and label it `status: in progress`.
+- Agent work: `agent-task` marks well-scoped work suitable for a coding agent.
 - Cross-repo: `cross-repo`, plus `consumer: <repo>` on the issue in the repo that owns the work.
 
 Issue forms add the type label. Triage adds the priority label, since forms cannot set it.
+
+## Issue status
+
+Use GitHub's native issue status.
+
+- Open: `Draft` → `Backlog` → `Todo` → `In progress` → `In review`.
+- Closed: `Done`, `Not planned`, `Duplicate`.
+
+## Planning
+
+- Group work that ships together in a milestone.
+- Record hard dependencies as native "blocked by" relationships between issues.
+
+## Worktrees
+
+Work on parallel branches in separate worktrees, so one task does not disturb another:
+
+```sh
+git worktree add ../feature-xyz feature/xyz             # existing branch
+git worktree add -b feat/42-slug ../feat-42 origin/dev  # new branch from dev
+git worktree remove ../feature-xyz                      # when merged
+```
+
+## CI, runners and Vercel
+
+- Required checks must pass before promotion to `main`.
+- Use GitHub-hosted runners for light jobs. Use self-hosted runners (labels `self-hosted`, `Linux`, `X64`, `kvm`, `nix`) for heavy ones.
+- Never run code from fork pull requests on self-hosted runners.
+- For Vercel projects, do not duplicate builds, preview deployments or production deployments in Actions. Keep the checks Vercel does not run, such as unit tests, lint and security checks.
+
+## Secrets
+
+Never commit, print or log secret values. Secrets are managed outside the repository.
 
 ## Cross-repo work
 

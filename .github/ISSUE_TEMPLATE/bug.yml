@@ -2,6 +2,17 @@ name: Bug report
 description: Something is broken or behaves differently than expected
 labels: ["bug"]
 body:
+  - type: dropdown
+    id: starting-status
+    attributes:
+      label: Suggested starting status
+      description: Forms cannot set the native issue status. Set it on the issue after creation or at triage.
+      options:
+        - Draft
+        - Backlog
+        - Todo
+    validations:
+      required: true
   - type: textarea
     id: context
     attributes:
@@ -17,7 +28,7 @@ body:
       placeholder: |
         - [ ] ...
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: priority
     attributes:
@@ -35,3 +46,13 @@ body:
     attributes:
       label: Related issues in other repos
       description: Link as `org/repo#N` or a full URL. Leave empty if none.
+  - type: input
+    id: milestone
+    attributes:
+      label: Milestone
+      description: Optional. Name of an existing milestone in this repository.
+  - type: textarea
+    id: blocked-by
+    attributes:
+      label: Blocked by
+      description: Optional. Issues this one cannot be completed without, as `#N` or `org/repo#N`. Add them as native "blocked by" relationships after creation.
