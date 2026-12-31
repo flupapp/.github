@@ -1,0 +1,8 @@
+{
+  "name": "Organization CI",
+  "description": "Minimal read-only CI starting point: add lint, typecheck, test and build steps.",
+  "iconName": "octicon beaker",
+  "categories": [
+    "Continuous integration"
+  ]
+}

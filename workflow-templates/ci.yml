@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # GitHub-hosted for light jobs. For heavy jobs use self-hosted runners:
+    #   runs-on: [self-hosted, Linux, X64, kvm, nix]
+    # On public repositories, self-hosted runners must never run code from fork
+    # pull requests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Skip what Vercel already covers: builds, preview and production deploys.
+      - name: Add lint, typecheck, test and build steps
+        run: echo "Replace this step with lint, typecheck, test and build. Keep it fast and use self-hosted runners for heavy tasks."
