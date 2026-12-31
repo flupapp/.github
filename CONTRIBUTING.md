@@ -51,7 +51,9 @@ git worktree remove ../feature-xyz                      # when merged
 ## CI, runners and Vercel
 
 - Required checks must pass before promotion to `main`.
-- Use GitHub-hosted runners for light jobs. Self-hosted runners (labels `self-hosted`, `Linux`, `X64`, `kvm`, `nix`) are for heavy jobs in private repositories only; public repositories use GitHub-hosted runners, including for heavy jobs.
+- Private repositories run every job that does not need a VM in Docker on self-hosted runners (labels `self-hosted`, `Linux`, `X64`): a `container:` job with a version- and digest-pinned image, or `docker run` when the job needs the Docker daemon. Jobs that need a VM or the host (KVM, NixOS VM tests, Nix builds; labels `kvm`, `nix`) run on the runner itself.
+- Public repositories use GitHub-hosted runners, including for heavy jobs.
+- The self-hosted runners share one user and one Docker daemon: published ports and `services:` are unreachable, `container:` jobs have no Docker socket, containers that write to the workspace run as root, and container, volume and image names must be unique per run.
 - Never run code from fork pull requests on self-hosted runners.
 - For Vercel projects, do not duplicate builds, preview deployments or production deployments in Actions. Keep the checks Vercel does not run, such as unit tests, lint and security checks.
 

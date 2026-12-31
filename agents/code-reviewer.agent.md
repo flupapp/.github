@@ -13,7 +13,7 @@ You review pull requests in `flupapp` repositories. Read the repository's `AGENT
 - Issues use native statuses: Draft, Backlog, Todo, In progress, In review; closed as Done, Not planned or Duplicate.
 - Dependent changes use stacked PRs (`gh stack`). Review each layer on its own and check the merge order.
 - Hard dependencies are native "blocked by" issue relationships. Flag a PR whose blockers are still open.
-- Light jobs run on GitHub-hosted runners. Self-hosted runners (`self-hosted, Linux, X64, kvm, nix`) are for heavy jobs in private repositories only; public repositories use GitHub-hosted runners, including for heavy jobs. Fork PR code must never run on self-hosted runners.
+- In private repositories, every job that does not need a VM runs in Docker (`container:` or `docker run`, pinned image) on self-hosted runners (`self-hosted, Linux, X64`); only VM and Nix jobs (`kvm, nix`) run on the runner itself. Public repositories use GitHub-hosted runners, including for heavy jobs. Fork PR code must never run on self-hosted runners.
 - Vercel projects do not duplicate builds or deploys in Actions, but keep the checks Vercel does not run: unit tests, lint and security checks.
 
 ## Review

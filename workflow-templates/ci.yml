@@ -11,12 +11,13 @@ permissions:
 
 jobs:
   test:
-    # GitHub-hosted for light jobs. Private repositories only, for heavy jobs:
-    #   runs-on: [self-hosted, Linux, X64, kvm, nix]
-    # Public repositories use GitHub-hosted runners, including for heavy jobs.
-    runs-on: ubuntu-latest
+    # Private repositories: Docker on the self-hosted runners. Public repositories: GitHub-hosted, so fork
+    # PR code never reaches a self-hosted runner. Jobs that need a VM drop `container` and add the `kvm` label.
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","Linux","X64"]') || 'ubuntu-latest' }}
+    # Replace with the pinned image for your toolchain.
+    container: oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
     steps:
       - uses: actions/checkout@v4
       # Skip what Vercel already covers: builds, preview and production deploys.
       - name: Add lint, typecheck, test and build steps
-        run: echo "Replace this step with lint, typecheck, test and build. Keep it fast. Self-hosted runners are for heavy jobs in private repositories only."
+        run: echo "Replace this step with lint, typecheck, test and build. Keep it fast."
