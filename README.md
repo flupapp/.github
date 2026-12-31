@@ -26,7 +26,7 @@ Use `gh stack` (`gh extension install github/gh-stack`) for dependent changes wi
 ## CI, runners and Vercel
 
 - CI must pass before promotion.
-- Private repositories run every job that does not need a VM in Docker on self-hosted runners (`self-hosted`, `Linux`, `X64`); VM and Nix jobs (`kvm`, `nix`) run on the runner itself. Public repositories use GitHub-hosted runners, including for heavy jobs. Never run fork PR code on self-hosted runners.
+- Jobs run on GitHub-hosted runners by default. Private repositories use the self-hosted runners (`self-hosted`, `Linux`, `X64`) only for jobs that need KVM or Nix (`kvm`, `nix`) or are measured to finish sooner there; public repositories always use GitHub-hosted runners. Never run fork PR code on self-hosted runners.
 - Vercel projects rely on the `Vercel` check for builds and deploys. Actions keep only what Vercel does not do, such as unit tests, lint and security checks.
 - Start a new workflow from the **Organization CI** template.
 
