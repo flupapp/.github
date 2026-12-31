@@ -51,7 +51,7 @@ git worktree remove ../feature-xyz                      # when merged
 ## CI, runners and Vercel
 
 - Required checks must pass before promotion to `main`.
-- Use GitHub-hosted runners for light jobs. Use self-hosted runners (labels `self-hosted`, `Linux`, `X64`, `kvm`, `nix`) for heavy ones.
+- Use GitHub-hosted runners for light jobs. Self-hosted runners (labels `self-hosted`, `Linux`, `X64`, `kvm`, `nix`) are for heavy jobs in private repositories only; public repositories use GitHub-hosted runners, including for heavy jobs.
 - Never run code from fork pull requests on self-hosted runners.
 - For Vercel projects, do not duplicate builds, preview deployments or production deployments in Actions. Keep the checks Vercel does not run, such as unit tests, lint and security checks.
 

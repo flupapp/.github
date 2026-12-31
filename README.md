@@ -26,7 +26,7 @@ Use `gh stack` (`gh extension install github/gh-stack`) for dependent changes wi
 ## CI, runners and Vercel
 
 - CI must pass before promotion.
-- GitHub-hosted runners for light jobs; self-hosted (`self-hosted`, `Linux`, `X64`, `kvm`, `nix`) for heavy jobs. Never run fork PR code on self-hosted runners.
+- GitHub-hosted runners for light jobs. Self-hosted (`self-hosted`, `Linux`, `X64`, `kvm`, `nix`) for heavy jobs in private repositories only; public repositories use GitHub-hosted runners, including for heavy jobs. Never run fork PR code on self-hosted runners.
 - Vercel projects rely on the `Vercel` check for builds and deploys. Actions keep only what Vercel does not do, such as unit tests, lint and security checks.
 - Start a new workflow from the **Organization CI** template.
 

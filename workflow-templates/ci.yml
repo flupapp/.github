@@ -11,13 +11,12 @@ permissions:
 
 jobs:
   test:
-    # GitHub-hosted for light jobs. For heavy jobs use self-hosted runners:
+    # GitHub-hosted for light jobs. Private repositories only, for heavy jobs:
     #   runs-on: [self-hosted, Linux, X64, kvm, nix]
-    # On public repositories, self-hosted runners must never run code from fork
-    # pull requests.
+    # Public repositories use GitHub-hosted runners, including for heavy jobs.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # Skip what Vercel already covers: builds, preview and production deploys.
       - name: Add lint, typecheck, test and build steps
-        run: echo "Replace this step with lint, typecheck, test and build. Keep it fast and use self-hosted runners for heavy tasks."
+        run: echo "Replace this step with lint, typecheck, test and build. Keep it fast. Self-hosted runners are for heavy jobs in private repositories only."
