@@ -4,9 +4,8 @@ Organization-wide defaults: community files, issue forms, PR template, workflow 
 
 ## Branches
 
-- `dev` is the default branch. Feature PRs target it and are squash merged.
-- `main` is production. It changes only through a promotion PR from `dev`, after the required CI checks pass and with one approval.
-- Organization rulesets require one approval on default branches and on `main`.
+- `dev` is the default branch. Feature PRs target it and are squash merged. It requires a PR but no approval.
+- `main` is production. It changes only through a promotion PR from `dev`, after the required CI checks pass and with one approval, except PRs merged by Niller2005. Agents must not use that exemption unless the user asks for it.
 - Repositories with only a `main` branch open PRs to `main`.
 
 ## Worktrees

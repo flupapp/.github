@@ -11,15 +11,16 @@ Applies to all repositories in the `flupapp` organization.
 5. **Pass checks**, then mark ready for review.
 6. **Squash merge.** The squash subject is a Conventional Commit.
 
-Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and one approval, except PRs merged by Niller2005. A new push dismisses earlier approvals. Agents must not use that exemption unless the user asks for it.
+Promotion: feature PRs target `dev`, which is the default branch. Release is a PR from `dev` to `main` (release/production) that requires the configured CI checks and one approval, except PRs merged by Niller2005. A new push dismisses earlier approvals. Agents must not use that exemption unless the user asks for it. Never open feature PRs directly to `main`.
 
-Organization rulesets also require one approval for PRs into each repository's default branch. A PR author cannot approve their own PR; organization admins can bypass from the pull request. Agents must not use that bypass unless the user asks for it. Never open feature PRs directly to `main`.
+`dev` requires a PR but no approval. Agents must not use any ruleset bypass unless the user asks for it.
 
 ## Labels
 
 - Priority: exactly one of `priority: urgent`, `priority: high`, `priority: medium`, `priority: low` per issue.
 - Type: `bug`, `enhancement`, `documentation`, `chore`, `ci`, `security`, `accessibility`.
 - Status labels: `status: in progress`, `status: on hold`, `status: blocked`. They are used alongside the native [issue status](#issue-status).
+- When work on an issue starts, set its native status to `In progress` and label it `status: in progress`.
 - Agent work: `agent-task` marks well-scoped work suitable for a coding agent.
 - Cross-repo: `cross-repo`, plus `consumer: <repo>` on the issue in the repo that owns the work.
 
